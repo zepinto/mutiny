@@ -131,7 +131,6 @@ internal fun BoardScreen(state: UiState, onChooseTeam: () -> Unit, onHistory: ()
     Column(
         Modifier
             .fillMaxSize()
-            .noirBackground()
             .statusBarsPadding()
             .navigationBarsPadding()
             .verticalScroll(rememberScrollState())
@@ -184,7 +183,6 @@ internal fun PickTeamScreen(state: UiState, onToggle: (Int) -> Unit, onPropose: 
     Column(
         Modifier
             .fillMaxSize()
-            .noirBackground()
             .statusBarsPadding()
             .navigationBarsPadding()
             .padding(horizontal = 20.dp, vertical = 12.dp),
@@ -235,7 +233,6 @@ internal fun PassScreen(state: UiState, voting: Boolean, onReady: () -> Unit) {
     Column(
         Modifier
             .fillMaxSize()
-            .noirBackground()
             .statusBarsPadding()
             .navigationBarsPadding()
             .padding(28.dp),
@@ -268,7 +265,6 @@ internal fun ChoiceScreen(state: UiState, voting: Boolean, onChoose: (Boolean) -
     Column(
         Modifier
             .fillMaxSize()
-            .noirBackground()
             .statusBarsPadding()
             .navigationBarsPadding()
             .verticalScroll(rememberScrollState())
@@ -345,7 +341,6 @@ internal fun VoteResultScreen(state: UiState, onContinue: () -> Unit) {
     Column(
         Modifier
             .fillMaxSize()
-            .noirBackground()
             .statusBarsPadding()
             .navigationBarsPadding()
             .verticalScroll(rememberScrollState())
@@ -403,7 +398,6 @@ internal fun VoyageResultScreen(state: UiState, onReveal: () -> Unit, onContinue
     Column(
         Modifier
             .fillMaxSize()
-            .noirBackground()
             .statusBarsPadding()
             .navigationBarsPadding()
             .verticalScroll(rememberScrollState())
@@ -464,7 +458,6 @@ internal fun GameOverScreen(state: UiState, onNewGame: () -> Unit, onSetup: () -
     Column(
         Modifier
             .fillMaxSize()
-            .noirBackground()
             .statusBarsPadding()
             .navigationBarsPadding()
             .verticalScroll(rememberScrollState())

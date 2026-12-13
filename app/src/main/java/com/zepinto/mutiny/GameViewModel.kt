@@ -101,6 +101,9 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
         Stage.GAME_OVER -> null
     }
 
+    /** A sound effect for the screens (button presses and the like). */
+    fun play(cue: Cue, rate: Float = 1f) = sfx.play(cue, rate)
+
     fun setMusic(on: Boolean) {
         _state.update { it.copy(musicOn = on) }
         music.setEnabled(on)
@@ -110,6 +113,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
     // ---- setup ----
 
     fun setLanguage(lang: Lang) {
+        sfx.play(Cue.SELECT)
         _state.update { it.copy(lang = lang) }
         prefs.edit().putString(KEY_LANG, lang.code).apply()
     }
@@ -117,13 +121,20 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
     fun addPlayer(raw: String): Boolean {
         val name = raw.trim().take(MAX_NAME_LENGTH)
         val s = _state.value
-        if (name.isEmpty() || s.players.size >= Rules.MAX_PLAYERS || s.players.any { it.equals(name, ignoreCase = true) }) return false
+        if (name.isEmpty()) return false
+        if (s.players.size >= Rules.MAX_PLAYERS || s.players.any { it.equals(name, ignoreCase = true) }) {
+            sfx.play(Cue.ERROR)
+            return false
+        }
+        // every player pops in a little higher than the one before
+        sfx.play(Cue.POP, 1f + s.players.size * 0.05f)
         _state.update { it.copy(players = it.players + name) }
         savePlayers()
         return true
     }
 
     fun removePlayer(index: Int) {
+        sfx.play(Cue.REMOVE)
         _state.update { it.copy(players = it.players.filterIndexed { i, _ -> i != index }) }
         savePlayers()
     }
@@ -187,6 +198,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
         val s = _state.value
         val game = s.game ?: return
         if (s.stage != Stage.PICK_TEAM || index !in 0 until game.n) return
+        sfx.play(if (index in s.selection) Cue.REMOVE else if (s.selection.size < game.teamSize) Cue.SELECT else Cue.ERROR)
         _state.update {
             val next = when {
                 index in it.selection -> it.selection - index

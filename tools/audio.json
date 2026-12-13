@@ -36,6 +36,36 @@
     "lose": {
       "prompt": "A dark pirate victory sting: a low brass stab, a menacing laugh from a few sailors and a creaking ship fading out. The mutineers win.",
       "seconds": 3.5
+    },
+    "tap": {
+      "prompt": "A single soft, round user-interface button click: one short bubbly wooden tap. Dry, close, no reverb, no tail.",
+      "seconds": 0.5,
+      "gain": -6
+    },
+    "pop": {
+      "prompt": "A single cute bubbly cartoon pop, bright and round, like a soap bubble popping into place. Dry, close.",
+      "seconds": 0.5,
+      "gain": -3
+    },
+    "remove": {
+      "prompt": "A short descending cartoon bloop, a little bubble deflating downwards. Dry, close, soft.",
+      "seconds": 0.6,
+      "gain": -5
+    },
+    "error": {
+      "prompt": "A soft, friendly 'nope' interface sound: two quick muted low marimba notes going down. Dry, close.",
+      "seconds": 0.6,
+      "gain": -4
+    },
+    "select": {
+      "prompt": "A single bright marimba note, one soft mallet hit, friendly user-interface selection sound. Dry, close, short.",
+      "seconds": 0.5,
+      "gain": -3
+    },
+    "slide": {
+      "prompt": "A single playing card sliding quickly across a felt card table: one short soft paper swish. Dry, close.",
+      "seconds": 0.6,
+      "gain": -3
     }
   },
   "music": {

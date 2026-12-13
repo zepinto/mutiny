@@ -28,6 +28,8 @@ A party game of hidden mutineers aboard a ship, for 5 to 10 players sharing **on
 - No internet, no permissions, no data collected.
 - Window secure flag on by default, so roles and votes do not show up in screenshots or the recent-apps thumbnail.
 - Interrupted games can be resumed from the setup screen.
+- A 3D look: the mascot (a one-eyed sailor ghost) is a real 3D figure on Android 13 and later and turns with the tilt
+  of the phone, buttons are chunky and sink when pressed, the night-sea backdrop drifts, and the winners get confetti.
 - Sound effects and music made with ElevenLabs, with the same neutral sound for every secret choice so nothing leaks
   through audio.
 
@@ -43,6 +45,8 @@ Music follows the game: a sea shanty in the menu and the deal, a tense creaking-
 heartbeat below deck while the voyage cards are played, and silence for the final sting.
 
 The 🎵 button on the first screen turns the music off. The sound effects stay on: they are part of the game.
+
+The text is set in [Fredoka](https://fonts.google.com/specimen/Fredoka) (SIL Open Font License, see `licenses/`).
 
 ## Build
 

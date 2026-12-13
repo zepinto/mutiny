@@ -26,6 +26,7 @@ class MainActivity : ComponentActivity() {
         if (BuildConfig.SECURE_WINDOW) window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
         setContent {
             MaterialTheme(
+                typography = AppTypography,
                 colorScheme = darkColorScheme(
                     primary = Palette.Gold,
                     secondary = Palette.Aqua,

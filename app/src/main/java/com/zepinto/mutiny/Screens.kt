@@ -1,6 +1,12 @@
 package com.zepinto.mutiny
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.key
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
@@ -95,7 +101,17 @@ fun MutinyApp(vm: GameViewModel = viewModel()) {
     // declared last so it wins: Back closes the rules page first
     BackHandler(enabled = showRules) { showRules = false }
 
-    CompositionLocalProvider(LocalStrings provides t) {
+    // the big light behind the screen: lantern gold below deck, the winners' colour at the end
+    val accent = when (state.stage) {
+        Stage.VOYAGE_PASS, Stage.VOYAGE_CHOOSE, Stage.VOYAGE_RESULT -> Palette.Gold
+        Stage.GAME_OVER -> if (state.game?.winner == Side.LOYAL) Palette.Blue else Palette.Red
+        else -> Palette.Blue
+    }
+    val tilt = rememberTilt()
+
+    CompositionLocalProvider(LocalStrings provides t, LocalTilt provides tilt, LocalSfx provides vm::play) {
+        Backdrop(Modifier.fillMaxSize(), accent)
+        key(if (showRules) -1 else state.stage.ordinal) { Entering {
         if (showRules) {
             RulesScreen(onBack = { showRules = false })
         } else {
@@ -133,6 +149,8 @@ fun MutinyApp(vm: GameViewModel = viewModel()) {
                 )
             }
         }
+        } }
+        if (state.stage == Stage.GAME_OVER && !showRules) Confetti(Modifier.fillMaxSize())
 
         if (showHistory) state.game?.let { HistoryDialog(it, onClose = { showHistory = false }) }
         if (confirmLeave) {
@@ -149,39 +167,32 @@ fun MutinyApp(vm: GameViewModel = viewModel()) {
 
 // ---------------------------------------------------------------- setup
 
+/** A new screen rises into place. Nothing of the screen before it stays behind, so nothing secret can linger. */
+@Composable
+internal fun Entering(content: @Composable () -> Unit) {
+    val a = remember { Animatable(0f) }
+    LaunchedEffect(Unit) { a.animateTo(1f, tween(260)) }
+    Box(
+        Modifier.fillMaxSize().graphicsLayer {
+            alpha = a.value
+            translationY = (1f - a.value) * 22.dp.toPx()
+        }
+    ) { content() }
+}
+
 @Composable
 internal fun HelpButton(onClick: () -> Unit) {
     val t = LocalStrings.current
-    Surface(
-        shape = CircleShape,
-        color = Palette.Aqua.copy(alpha = 0.2f),
-        modifier = Modifier
-            .size(44.dp)
-            .clip(CircleShape)
-            .semantics { contentDescription = t.rulesButton }
-            .clickable(onClick = onClick),
-    ) {
-        Box(contentAlignment = Alignment.Center) {
-            Text("?", fontSize = 22.sp, fontWeight = FontWeight.Black, color = Palette.Aqua)
-        }
+    Press3D(onClick, Modifier.defaultMinSize(46.dp, 50.dp).semantics { contentDescription = t.rulesButton }, color = Palette.Aqua, depth = 4.dp, padding = PaddingValues(0.dp)) {
+        Text("?", fontSize = 22.sp, fontWeight = FontWeight.Bold, color = Palette.Ink)
     }
 }
 
 /** Music on or off. The sound effects stay on: they are part of the game. */
 @Composable
 internal fun MusicButton(on: Boolean, label: String, tint: Color, onClick: () -> Unit) {
-    Surface(
-        shape = CircleShape,
-        color = tint.copy(alpha = if (on) 0.2f else 0.06f),
-        modifier = Modifier
-            .size(44.dp)
-            .clip(CircleShape)
-            .semantics { contentDescription = label }
-            .clickable(onClick = onClick),
-    ) {
-        Box(contentAlignment = Alignment.Center) {
-            Text(if (on) "🎵" else "🔇", fontSize = 20.sp)
-        }
+    Press3D(onClick, Modifier.defaultMinSize(46.dp, 50.dp).semantics { contentDescription = label }, color = if (on) tint else Color(0xFF3A4566), depth = 4.dp, padding = PaddingValues(0.dp)) {
+        Text(if (on) "🎵" else "🔇", fontSize = 19.sp)
     }
 }
 
@@ -214,7 +225,6 @@ private fun SetupScreen(
     Column(
         Modifier
             .fillMaxSize()
-            .noirBackground()
             .statusBarsPadding()
             .navigationBarsPadding()
             .imePadding()
@@ -224,7 +234,7 @@ private fun SetupScreen(
         val keyboard = WindowInsets.isImeVisible
         Row(verticalAlignment = Alignment.CenterVertically) {
             if (!keyboard) {
-                Flag(Modifier.size(72.dp))
+                Mate(Modifier.size(86.dp))
                 Spacer(Modifier.width(12.dp))
             }
             Column(Modifier.weight(1f)) {
@@ -254,7 +264,7 @@ private fun SetupScreen(
                 modifier = Modifier.weight(1f),
             )
             Spacer(Modifier.width(8.dp))
-            PillButton(t.add, submit, enabled = name.isNotBlank(), color = Palette.Aqua, content = Palette.Ink)
+            PillButton(t.add, submit, enabled = name.isNotBlank(), color = Palette.Aqua, content = Palette.Ink, cue = null)
         }
         nameError?.let { Text(it, color = Palette.Red, fontSize = 13.sp, modifier = Modifier.padding(start = 16.dp, top = 4.dp)) }
         Spacer(Modifier.height(8.dp))
@@ -347,7 +357,6 @@ private fun RevealScreen(state: UiState, onFlip: () -> Unit, onHide: () -> Unit,
     Column(
         Modifier
             .fillMaxSize()
-            .noirBackground()
             .statusBarsPadding()
             .navigationBarsPadding()
             .padding(horizontal = 24.dp, vertical = 16.dp),
@@ -412,8 +421,8 @@ private fun FlipCard(
                 rotationY = rotation
                 cameraDistance = 16f * density
             }
-            .clip(RoundedCornerShape(32.dp))
-            .clickable(onClick = onTap),
+            // no clip here: the faces draw their own rounded shape, which is lighter on the GPU than clipping a turning layer
+            .clickable(remember { androidx.compose.foundation.interaction.MutableInteractionSource() }, indication = null, onClick = onTap),
     ) {
         // Gate on `up` too: hiding must be instant, not after the spring has swung past the edge.
         if (up && rotation > 90f) {
@@ -430,12 +439,12 @@ private fun CardBackFace(index: Int) {
     Box(
         Modifier
             .fillMaxSize()
-            .background(Brush.linearGradient(listOf(Palette.Night, Palette.Ink)))
+            .background(Brush.linearGradient(listOf(Palette.Night, Palette.Ink)), shape)
             .border(3.dp, Palette.avatar(index), shape),
         contentAlignment = Alignment.Center,
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Flag(Modifier.size(150.dp), color = Color.White.copy(alpha = 0.9f))
+            Mate(Modifier.size(190.dp))
             Spacer(Modifier.height(8.dp))
             Text("?", fontSize = 60.sp, fontWeight = FontWeight.Black, color = Palette.avatar(index))
         }
@@ -451,7 +460,7 @@ private fun RoleFace(game: Game, index: Int) {
     Column(
         Modifier
             .fillMaxSize()
-            .background(Brush.linearGradient(listOf(Color(0xFF2B2F6B), Color(0xFF7A4FD6))))
+            .background(Brush.linearGradient(listOf(Color(0xFF2B2F6B), Color(0xFF7A4FD6))), RoundedCornerShape(32.dp))
             .verticalScroll(rememberScrollState())
             .padding(24.dp),
         verticalArrangement = Arrangement.Center,
@@ -485,7 +494,6 @@ private fun RulesScreen(onBack: () -> Unit) {
     Column(
         Modifier
             .fillMaxSize()
-            .noirBackground()
             .statusBarsPadding()
             .navigationBarsPadding()
             .padding(horizontal = 20.dp, vertical = 12.dp),

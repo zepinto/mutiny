@@ -12,8 +12,8 @@ android {
         applicationId = "com.zepinto.mutiny"
         minSdk = 26
         targetSdk = 36
-        versionCode = 3
-        versionName = "2.0"
+        versionCode = 4
+        versionName = "2.1"
         // Screenshots are blocked by default so nobody can capture a role card. `-PallowScreenshots` lifts that for emulator test builds.
         buildConfigField("boolean", "SECURE_WINDOW", "${!project.hasProperty("allowScreenshots")}")
     }
